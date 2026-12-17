@@ -1,91 +1,131 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIMULADOR HIDRÁULICO 3D & CABINA — CAT 395 / 390 (M0177089-01)</title>
+<title>CAT 395 - BOOM con MOVIMIENTO VISIBLE</title>
 <style>
-*{box-sizing:border-box;font-family:Arial, sans-serif}body{margin:0;background:#0a0a0a;color:#fff;overflow:hidden}
-header{background:#FFCD11;color:#000;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:12px}
-header b{background:#000;color:#FFCD11;padding:4px 10px;border-radius:15px}
-.layout{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 32px);gap:6px;padding:6px;background:#111}
-/* PANEL IZQ */
-.panel{background:#0d1520;border:2px solid #222;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
-.p-title{background:#0a2233;padding:6px 10px;font-size:11px;font-weight:900;display:flex;justify-content:space-between;color:#7dd3ff;border-bottom:1px solid #222}
-.p-title span{background:#FFCD11;color:#000;padding:2px 8px;border-radius:10px}
-.info{font-size:10px;padding:6px 10px;line-height:1.5;color:#cfeeff}
-.info b{color:#FFCD11}
-.stage{flex:1;display:grid;grid-template-columns:38% 62%;gap:6px;padding:0 6px;position:relative}
-.cabina{background:#000;border:2px solid #555;border-radius:8px;overflow:hidden;position:relative}
-.cabina img{width:100%;height:100%;object-fit:cover;display:block}
-/* Cabina dibujada si no hay foto */
-.cab-draw{position:absolute;inset:0;background:linear-gradient(#bfeaff,#7aa);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cab-draw .vol{width:62px;height:62px;border:7px solid #111;border-radius:50%;position:relative}
-.cab-draw .vol:before{content:"";position:absolute;width:50px;height:6px;background:#111;top:24px;left:-2px}
-.cab-draw .seat{width:80px;height:70px;background:#222;border-radius:10px;margin-top:8px;border:2px solid #fff}
-.cab-draw .joy{width:18px;height:50px;background:#111;border-radius:8px;margin-top:-30px}
-.maquina{background:linear-gradient(#aee7ff,#5a8ab0 60%,#1a1a1a);border-radius:8px;position:relative;overflow:hidden}
-.maquina svg{width:100%;height:100%}
-.controls{background:#071018;border-top:2px solid #222;padding:6px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:10px}
-.cbox{background:#0f1e2e;border:1px solid #333;border-radius:8px;padding:6px}
-.cbox b{color:#FFCD11;font-size:10px}
-button{border:0;border-radius:8px;padding:8px;font-weight:900;cursor:pointer;font-size:11px}
-.key{width:52px;height:52px;border-radius:50%;background:#222;color:#fff;border:4px solid #FFCD11}
-.key.on{background:#00c853;box-shadow:0 0 15px #0f0}
-.joy{width:80px;height:80px;border-radius:50%;background:#222;border:3px solid #777;margin:5px auto;position:relative}
-.knob{width:28px;height:28px;background:#FFCD11;border:2px solid #000;border-radius:50%;position:absolute;left:26px;top:26px}
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f0f0f;color:#fff}
+header{background:#FFCD11;color:#000;padding:10px 12px;display:flex;justify-content:space-between;font-weight:900;font-size:13px}
+header span{background:#000;color:#FFCD11;padding:5px 10px;border-radius:20px}
+/* --- MAQUINA REDUCIDA, CIRCUITO GRANDE --- */
+.layout{display:grid;grid-template-columns:280px 360px 1fr;height:calc(100vh - 44px)}
+.cab{background:#1c1c1c;padding:10px;overflow:auto;border-right:3px solid #FFCD11}
+.mid{background:linear-gradient(#aee7ff,#e8f7ff 55%,#c9a86a);position:relative;overflow:hidden;border-right:3px solid #FFCD11}
+.circ{background:#fff;color:#111;padding:8px;overflow:auto;display:flex;flex-direction:column}
+.card{background:#2b2b2b;border:2px solid #444;border-radius:14px;padding:10px;margin-bottom:10px}
+.key{width:68px;height:68px;border-radius:50%;background:#222;color:#fff;border:4px solid #FFCD11;font-weight:900;cursor:pointer}
+.key.on{background:#00c853;box-shadow:0 0 20px #0f0}
+button{border:0;border-radius:10px;padding:9px;font-weight:900;cursor:pointer}
+.big{width:100%;font-size:16px;padding:13px;margin-top:7px}
+.joy{width:125px;height:125px;border-radius:50%;background:#333;border:4px solid #777;margin:8px auto;position:relative}
+.knob{width:44px;height:44px;background:#FFCD11;border:3px solid #000;border-radius:50%;position:absolute;left:40px;top:40px}
 input[type=range]{width:100%}
-.bar{height:10px;background:#333;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3b6cff,#00c853);transition:width .1s}
-/* PANEL DERECHO */
-.plano{flex:1;background:#fff;color:#000;margin:6px;border-radius:8px;overflow:auto;position:relative}
-.plano svg{width:1050px;height:620px}
-.conceptos{background:#dfe8f0;margin:0 6px 6px;border-radius:8px;padding:10px;color:#5b7aa6;font-family:"Comic Sans MS",cursive;font-size:22px;text-align:center;line-height:1.1}
-.footer{background:#000;padding:5px 10px;font-size:10px;display:flex;justify-content:space-between;border-top:2px solid #FFCD11}
 .flow{stroke-dasharray:9 7;animation:dash .35s linear infinite}.off{animation:none;opacity:.12}
-.flowPilot{stroke-dasharray:2 4;animation:dash .9s linear infinite}
+.flowPilot{stroke-dasharray:3 5;animation:dash .8s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-16}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(1px)}75%{transform:translateX(-1px)}}
 .moving{animation:shake .15s infinite}
-@keyframes dust{0%{opacity:.9;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-25px) scale(1.6)}}
-.dust{position:absolute;width:10px;height:10px;background:#c9a86a;border-radius:50%;animation:dust .8s forwards}
+@keyframes dust{0%{opacity:.9;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-30px) scale(1.8)}}
+.dust{position:absolute;width:14px;height:14px;background:#c9a86a;border-radius:50%;animation:dust .8s forwards}
+@keyframes arrowUp{0%{transform:translateY(10px);opacity:0}50%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.arrow{position:absolute;font-size:32px;animation:arrowUp .7s infinite}
+.zoomCyl{background:#fff;border:3px solid #000;border-radius:12px;padding:8px;color:#000;margin-top:8px}
+.bar{height:18px;background:#ddd;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3b6cff,#00c853);transition:width .1s}
+@media(max-width:900px){.layout{grid-template-columns:1fr;height:auto}.mid{height:560px}.circ{height:700px}}
 </style></head><body>
-<header><div>CAT ▸ SIMULADOR HIDRÁULICO 3D & CABINA — CAT 395 / 390 (M0177089-01)</div><div><b>✔ SISTEMA HIDRÁULICO COMPLETO</b> <b style="background:#222;color:#FFCD11">SOLO CIRCUITO BOOM (ACTIVO)</b> <b>Accionamiento Simulado: ON</b> <b>📥 Descargar HTML</b></div></header>
+<header><div>CAT 395 • BOOM 3 / 48 • ¡MOVIMIENTO VISIBLE! • CIRCUITO GRANDE</div><span id="rpmTop">MOTOR APAGADO</span></header>
 <div class="layout">
-
-<!-- ===== 1. MAQUINA 3D + CABINA ===== -->
-<div class="panel">
-<div class="p-title"><span>1. MÁQUINA 3D CAT 395 & CABINA</span><span>VISIÓN 3D &nbsp; Perfil 1 &nbsp; Cilindros Boom</span><span style="background:#00c853">MOTOR ON - 1332 RPM</span></div>
-<div class="info"><b>IMPLEMENTO BOOM:</b> 13° (1.6°) 148.2° (421.89°) &nbsp; <b>ÁNGULO PLUMA:</b> 34.8° (CLICK) &nbsp; <b>CARRERA / CAUDAL:</b> 558 mm - 0 L/min &nbsp; <b>PRESIÓN:</b> P1 14428 / P2 14888 kPa<br><b>Concepto:</b> La bomba convierte energía mecánica en hidráulica → la válvula 43 dirige el aceite → el cilindro convierte presión en movimiento lineal → la pluma sube/baja.</div>
-<div class="stage">
-<div class="cabina"><div class="cab-draw"><div style="font-size:11px;color:#000;font-weight:900">CABINA CAT 395 - VISTA OPERADOR</div><div class="vol"></div><div class="seat"></div><div class="joy"></div><div style="font-size:10px;background:#000;color:#FFCD11;padding:4px 8px;border-radius:10px;margin-top:6px">🕹️ JOYSTICK BOOM</div></div><div style="position:absolute;top:5px;left:5px;background:#000c;color:#fff;padding:4px 8px;border-radius:8px;font-size:10px">👁️ VISTA CABINA<br><span id="estadoCab">NEUTRO</span></div></div>
-<div class="maquina" id="midBox"><svg viewBox="0 0 950 560" id="mainSvg"><defs><linearGradient id="cat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45E"/><stop offset="1" stop-color="#E8A800"/></linearGradient><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient></defs><rect x="0" y="470" width="950" height="90" fill="#6b4423"/><rect x="170" y="415" width="390" height="58" rx="28" fill="#1a1a1a" stroke="#FFCD11" stroke-width="3"/><circle cx="210" cy="444" r="20" fill="#777"/><circle cx="300" cy="444" r="20" fill="#777"/><circle cx="390" cy="444" r="20" fill="#777"/><circle cx="480" cy="444" r="20" fill="#777"/><rect x="200" y="300" width="320" height="115" rx="14" fill="url(#cat)" stroke="#000" stroke-width="3"/><rect x="390" y="245" width="115" height="70" rx="8" fill="#111"/><rect x="400" y="255" width="75" height="40" fill="#bfeaff" stroke="#000"/><text x="215" y="350" font-size="30" font-weight="900">CAT</text><text x="215" y="375" font-size="16" font-weight="900">395 • 390</text><g id="boomG" style="transform-origin:510px 320px"><path d="M510 320 L760 180 L785 195 L535 345 Z" fill="url(#cat)" stroke="#000" stroke-width="3"/><g><path d="M775 190 L865 330 L885 320 L795 175 Z" fill="url(#cat)" stroke="#000" stroke-width="3"/><path d="M865 330 L915 355 L900 400 L860 375 Z" fill="#777" stroke="#000" stroke-width="3"/></g><g><rect x="455" y="255" width="175" height="26" rx="10" fill="#3b6cff" stroke="#000" stroke-width="2"/><rect id="rod" x="630" y="261" width="60" height="14" rx="7" fill="url(#chrome)" stroke="#000" stroke-width="2"/><circle cx="460" cy="268" r="10" fill="#333" stroke="#000"/><circle cx="735" cy="268" r="9" fill="#333" stroke="#000"/></g><g font-size="13" font-weight="900"><rect x="435" y="195" width="125" height="26" rx="13" fill="#fff" stroke="#000"/><text x="445" y="212">(3) LH</text><rect x="620" y="200" width="125" height="26" rx="13" fill="#fff" stroke="#000"/><text x="630" y="217">(48) RH</text></g></g></svg><div style="position:absolute;bottom:8px;left:8px;right:8px;background:#000d;color:#fff;padding:6px;border-radius:8px;font-size:11px"><b>🔍 A2 Vástago (140 bar)</b> <div class="bar"><div class="fill" id="fillBar" style="width:30%"></div></div><span id="dirTxt">En reposo</span> - Carrera: <b id="carrera">0 mm</b> - <span id="explica">Pulsa VER MOVIMIENTO</span></div></div>
-</div>
-<div class="controls">
-<div class="cbox" style="text-align:center"><b>🔑 LLAVE CONTACTO</b><br><button class="key" id="keyBtn">OFF</button> <button id="brake" style="background:#00c853;color:#fff">TRABA DESBLOQUEADA</button><div style="margin-top:4px">🟢 PILOTO &nbsp; 🔴 A2 &nbsp; 🔵 B2</div></div>
-<div class="cbox" style="text-align:center"><b>🕹️ PEDALES CABINA / JOYSTICK</b><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button style="background:#FFCD11;width:100%" id="demoBtn">▶️ VER MOVIMIENTO</button></div>
-<div class="cbox"><b>⚙️ ACELERADOR RPM</b><input type="range" id="thr" min="0" max="100" value="60"><div>RPM: <b id="rpm">1520</b> | P: <b id="pres">244 bar</b></div><button class="key" style="width:100%;height:36px;border-radius:8px" onpointerdown="boomMove(1)" onpointerup="boomMove(0)">▲ SUBIR - A2</button><button style="width:100%;background:#ff9800;margin-top:4px" onpointerdown="boomMove(-1)" onpointerup="boomMove(0)">▼ BAJAR - B2</button><div>Velocidad: <input type="range" id="speed" min="1" max="5" value="3"></div></div>
-</div>
-<div class="footer"><span>⏱️ <b id="tiempo">0:00</b></span><span>BOOM: <b id="ang">0°</b> | <b id="carrera2">0 mm</b></span><span>ESTADO: <b id="estado" style="color:#00ff88">NEUTRO</b></span><span>P1 14428 / P2 14888</span></div>
+<div class="cab">
+<div class="card" style="text-align:center"><b>🔑 CABINA</b><br><br><button class="key" id="keyBtn">OFF</button><div style="font-size:12px" id="keyTxt">Gira la llave</div><br><span style="background:#333;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:900" id="lampP">PILOTO</span> <span style="background:#c62828;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:900" id="lampL">🔒 BLOQUEO</span></div>
+<div class="card"><b>⛽ ACELERADOR</b><input type="range" id="thr" min="0" max="100" value="60"><div>RPM: <b id="rpm">0</b> | Presión: <b id="pres">0 bar</b></div><b>🛑 FRENO</b><button id="brake" style="width:100%;background:#00c853;color:#fff;margin-top:6px">FRENO LIBERADO</button><div style="font-size:11px;margin-top:4px">Para que se vea el movimiento, el freno debe estar LIBERADO.</div></div>
+<div class="card" style="text-align:center;background:#fff3cd;color:#000;border-color:#FFCD11"><b>▶️ MOVIMIENTO AUTOMÁTICO</b><button class="big" style="background:#FFCD11;font-size:19px" id="demoBtn">▶️ VER MOVIMIENTO</button><div style="font-size:12px;margin-top:6px">La pluma sube y baja sola, mírala y mira el cilindro</div><b>Velocidad del movimiento</b><input type="range" id="speed" min="1" max="5" value="3"><div>Lento ◀ ▶ Rápido</div></div>
+<div class="card" style="text-align:center"><b>🕹️ O MUÉVELO TÚ</b><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button class="big" style="background:#00c853" onpointerdown="boomMove(1)" onpointerup="boomMove(0)">▲ SUBIR - A2</button><button class="big" style="background:#ff9800" onpointerdown="boomMove(-1)" onpointerup="boomMove(0)">▼ BAJAR - B2</button></div>
+<div class="card" style="font-size:12px;line-height:1.6"><b>EN VIVO</b><br>Ángulo Boom: <b id="ang">0°</b> | Carrera: <b id="carrera">0 mm</b><br>Estado: <b id="estado">Apagado</b></div>
 </div>
 
-<!-- ===== 2. ESQUEMA HIDRAULICO ===== -->
-<div class="panel">
-<div class="p-title"><span>2. ESQUEMA HIDRÁULICO M0177089-01 - FLUJO & LLENADO DE BOMBAS</span><span style="background:#00c853">COMPLETO</span><span>Vista Zoom</span></div>
-<div style="background:#111;padding:5px 10px;font-size:10px">🔴 <b>ROJO:</b> Alta Presión P1/P2 / Puertos &nbsp; 🔵 <b>AZUL:</b> Retorno Tanque &nbsp; 🟢 <b>VERDE:</b> Piloto &nbsp; ⬜ <b>GRIS:</b> Tanque / Filtros &nbsp; MODO: SISTEMA COMPLETO</div>
-<div class="plano"><svg viewBox="0 0 1080 620"><text x="15" y="22" style="font-size:11px;font-weight:900">HYDRAULIC CIRCUIT - VOL 1 - M0177089-01 - VALVULA 43 TCS-20 - CAT 395</text><line x1="10" y1="52" x2="1070" y2="52" stroke="#000" stroke-width=".6"/><line x1="10" y1="300" x2="1070" y2="300" stroke="#000" stroke-width=".6"/><line x1="10" y1="540" x2="1070" y2="540" stroke="#000" stroke-width=".6"/><g><rect x="10" y="380" width="115" height="95" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="15" y="398" style="font-size:10px;font-weight:900">(24) PUMP GP</text><text x="15" y="412" style="font-size:9px">MAIN P1 / P2</text><circle cx="40" cy="450" r="11" fill="#fff" stroke="#000"/><circle cx="85" cy="450" r="11" fill="#fff" stroke="#000"/></g><g><rect x="10" y="485" width="115" height="55" fill="#fff" stroke="#000"/><text x="15" y="503" style="font-size:10px;font-weight:900">TANQUE (13)(14)</text><text x="15" y="518" style="font-size:9px">FILTER</text></g><g><rect x="135" y="380" width="95" height="55" fill="#fff" stroke="#000"/><text x="140" y="398" style="font-size:9px;font-weight:900">(52) RELIEF L</text><text x="140" y="412" style="font-size:9px">350 bar</text></g><g><rect x="135" y="445" width="95" height="55" fill="#fff" stroke="#000"/><text x="140" y="463" style="font-size:9px;font-weight:900">(53) RELIEF R</text><text x="140" y="478" style="font-size:9px">350 bar</text></g><g><rect x="135" y="510" width="95" height="45" fill="#fff" stroke="#000"/><text x="140" y="528" style="font-size:9px;font-weight:900">(51) CHECK</text></g><g style="font-size:8px;font-weight:900"><rect x="250" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="255" y="84">AUXILIARY</text><rect x="265" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="325" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="330" y="84">STICK 2</text><rect x="340" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="400" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="405" y="84">STICK 1</text><rect x="415" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="475" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="480" y="84">BUCKET 2</text><rect x="490" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="550" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="555" y="84">BUCKET 1</text><rect x="565" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="625" y="70" width="78" height="230" fill="#fff5f5" stroke="#e60000" stroke-width="3"/><text x="630" y="84" fill="#e60000">BOOM 2 ★</text><rect x="642" y="110" width="42" height="85" fill="#ffe082" stroke="#000"/><text x="630" y="230" fill="#e60000">A2 HEAD</text><text x="630" y="244" fill="#0057ff">B2 ROD</text><rect x="710" y="70" width="78" height="230" fill="#fff5f5" stroke="#e60000" stroke-width="3"/><text x="715" y="84" fill="#e60000">BOOM 1 ★</text><rect x="727" y="110" width="42" height="85" fill="#ffe082" stroke="#000"/><text x="715" y="230" fill="#e60000">A2 HEAD</text><text x="715" y="244" fill="#0057ff">B2 ROD</text><rect x="795" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="800" y="84">SWING</text><rect x="810" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="870" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="875" y="84">TRAVEL</text><rect x="885" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/><rect x="945" y="70" width="68" height="230" fill="#fff" stroke="#000"/><text x="950" y="84">STRAIGHT</text><rect x="960" y="110" width="38" height="85" fill="#f8f8f8" stroke="#000"/></g><g><rect x="760" y="330" width="300" height="88" fill="#e8f5e9" stroke="#000"/><text x="770" y="348" style="font-size:10px;font-weight:900">(3) BOOM CYL LH - 622-1044</text><text x="770" y="362" style="font-size:9px">HEAD - Sensor (29) &nbsp; ROD - (30)</text><rect x="770" y="370" width="260" height="18" fill="#3b6cff"/><rect id="rodPlano" x="920" y="373" width="60" height="12" fill="#ddd" stroke="#000"/><text x="770" y="408" style="font-size:9px;font-weight:900" fill="#e60000">A2 IN - SUBIR</text><text x="920" y="408" style="font-size:9px;font-weight:900" fill="#0057ff">B2 OUT</text></g><g><rect x="760" y="428" width="300" height="88" fill="#e8f5e9" stroke="#000"/><text x="770" y="446" style="font-size:10px;font-weight:900">(48) BOOM CYL RH - 622-1044</text><rect x="770" y="468" width="260" height="18" fill="#3b6cff"/><rect x="920" y="471" width="60" height="12" fill="#ddd" stroke="#000"/></g><path id="lP1" class="flow off" d="M40 380 L40 340 L663 340 L663 300" fill="none" stroke="#e60000" stroke-width="3.5"/><path id="lP2" class="flow off" d="M85 380 L85 355 L748 355 L748 300" fill="none" stroke="#ff7f00" stroke-width="3.5"/><path id="lA2" class="flow off" d="M663 70 L663 52 L920 52 L920 330 L860 330" fill="none" stroke="#e60000" stroke-width="3.5"/><path id="lB2" class="flow off" d="M860 428 L860 480 L748 480 L748 300 L748 540 L70 540 L70 485" fill="none" stroke="#0057ff" stroke-width="3.5"/><path id="lPilot" class="flowPilot off" d="M10 420 L250 420 L250 300 L663 300" fill="none" stroke="#00a651" stroke-width="1.8"/></svg></div>
-<div class="conceptos">conceptos de porque se produce el movimiento<br><span style="font-size:13px;color:#333;font-family:Arial">1. Bomba crea flujo → 2. Válvula 43 lo dirige por A2 → 3. Presión empuja pistón → 4. Vástago sale → Pluma SUBE. Por B2 baja.</span></div>
-<div class="footer"><span>🟢 <b>Válvula Activa y Bombas Hidráulicas Presurizadas</b></span><span id="msgCirc">🟢 Piloto verde activo. Pulsa VER MOVIMIENTO.</span></div>
+<div class="mid" id="midBox">
+<div id="arrowUp" class="arrow" style="left:58%;top:28%;display:none">⬆️</div>
+<div id="arrowDown" class="arrow" style="left:58%;top:28%;display:none">⬇️</div>
+<svg viewBox="0 0 950 560" style="width:100%;height:100%" id="mainSvg">
+<defs><linearGradient id="cat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45E"/><stop offset="1" stop-color="#E8A800"/></linearGradient><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient><linearGradient id="blueC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6cff"/><stop offset="1" stop-color="#0b1e9e"/></linearGradient></defs>
+<rect x="0" y="470" width="950" height="90" fill="#8a5a2b"/><ellipse cx="700" cy="475" rx="180" ry="18" fill="#6b4423"/>
+<rect x="170" y="415" width="390" height="58" rx="28" fill="#1a1a1a" stroke="#FFCD11" stroke-width="3"/><circle cx="210" cy="444" r="20" fill="#777"/><circle cx="300" cy="444" r="20" fill="#777"/><circle cx="390" cy="444" r="20" fill="#777"/><circle cx="480" cy="444" r="20" fill="#777"/>
+<rect x="200" y="300" width="320" height="115" rx="14" fill="url(#cat)" stroke="#000" stroke-width="3"/><rect x="390" y="245" width="115" height="70" rx="8" fill="#111"/><rect x="400" y="255" width="75" height="40" fill="#bfeaff" stroke="#000"/><text x="215" y="350" font-size="30" font-weight="900">CAT</text><text x="215" y="375" font-size="16" font-weight="900">395 • 390</text>
+<g id="boomG" style="transform-origin:510px 320px">
+<path d="M510 320 L760 180 L785 195 L535 345 Z" fill="url(#cat)" stroke="#000" stroke-width="3"/>
+<g id="stickG" style="transform-origin:775px 190px"><path d="M775 190 L865 330 L885 320 L795 175 Z" fill="url(#cat)" stroke="#000" stroke-width="3"/><path d="M865 330 L915 355 L900 400 L860 375 Z" fill="#777" stroke="#000" stroke-width="3"/></g>
+<g><rect x="455" y="255" width="175" height="26" rx="10" fill="url(#blueC)" stroke="#000" stroke-width="2"/><rect x="455" y="255" width="175" height="8" rx="4" fill="#fff" opacity=".35"/><rect id="rod" x="630" y="261" width="60" height="14" rx="7" fill="url(#chrome)" stroke="#000" stroke-width="2"/><circle cx="460" cy="268" r="10" fill="#333" stroke="#000"/><circle cx="735" cy="268" r="9" fill="#333" stroke="#000"/><path d="M480 282 Q520 310 580 295" fill="none" stroke="#e60000" stroke-width="4"/><path d="M600 282 Q640 310 690 295" fill="none" stroke="#0057ff" stroke-width="4"/></g>
+<g font-size="13" font-weight="900"><rect x="435" y="195" width="125" height="26" rx="13" fill="#fff" stroke="#000"/><text x="445" y="212">(3) LH</text><rect x="620" y="200" width="125" height="26" rx="13" fill="#fff" stroke="#000"/><text x="630" y="217">(48) RH</text></g>
+</g></svg>
+<div style="position:absolute;top:10px;left:10px;background:#000d;color:#fff;padding:10px;border-radius:10px;font-size:13px">🔵 <b>BOOM 3 + 48</b><br><span id="estadoMaquina">Apagado - Pulsa VER MOVIMIENTO</span></div>
+<div style="position:absolute;bottom:10px;left:10px;right:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="zoomCyl"><b>🔍 ZOOM CILINDRO - VÁSTAGO</b><div style="position:relative;height:34px;background:#3b6cff;border:2px solid #000;border-radius:8px;margin-top:6px"><div id="rodZoom" style="position:absolute;left:60%;top:8px;height:18px;width:90px;background:linear-gradient(#fff,#9aa5b1);border:2px solid #000;border-radius:6px;transition:left .08s"></div><div style="position:absolute;left:8px;top:8px;color:#fff;font-weight:900;font-size:12px">CUERPO AZUL</div></div><div class="bar" style="margin-top:6px"><div class="fill" id="fillBar" style="width:30%"></div></div><div style="font-size:12px">Carrera: <b id="carrera2">0 mm</b> - <span id="dirTxt">En reposo</span></div></div>
+<div style="background:#000d;color:#fff;padding:10px;border-radius:10px;font-size:12px"><b>¿QUÉ ESTÁ PASANDO?</b><div id="explica" style="margin-top:4px">Pulsa VER MOVIMIENTO para que la pluma suba y baje sola.</div><div style="margin-top:6px">🟢 Piloto &nbsp; 🔴 A2 Subir &nbsp; 🔵 B2 Bajar</div></div>
+</div>
+</div>
+
+<div class="circ">
+<div style="display:flex;justify-content:space-between"><b>PLANO COMPLETO - VALVULA 43</b><div><button onclick="zoom(1.25)">＋</button> <button onclick="zoom(0.8)">－</button> <button onclick="zoom(1,true)">⟲</button></div></div>
+<div style="font-size:11px"><span style="color:#e60000">■</span> Presión P1 &nbsp;<span style="color:#ff7f00">■</span> P2 &nbsp;<span style="color:#00a651">■</span> Piloto &nbsp;<span style="color:#0057ff">■</span> Retorno</div>
+<div style="overflow:auto;background:#fff;border:2px solid #000;flex:1"><div id="plano" style="transform-origin:0 0;width:1050px"><svg viewBox="0 0 1050 620" style="width:1050px;height:620px;background:#fff">
+<text x="20" y="30" style="font-size:12px;font-weight:900">HYDRAULIC CIRCUIT - VOL 1 - M0177089-01 - VALVULA 43 TCS-20</text>
+<g><rect x="10" y="380" width="110" height="90" fill="#fff3cd" stroke="#000" stroke-width="2"/><text x="15" y="400" style="font-size:11px;font-weight:900">(24) PUMP GP</text><text x="15" y="415" style="font-size:10px">MAIN - P1 / P2</text><circle cx="65" cy="445" r="10" fill="#fff" stroke="#000"/></g>
+<g><rect x="10" y="480" width="110" height="50" fill="#e8f5e9" stroke="#000"/><text x="15" y="500" style="font-size:11px;font-weight:900">TANQUE</text><text x="15" y="515" style="font-size:10px">(13)(14) FILTER</text></g>
+<g style="font-size:9px;font-weight:900">
+<rect x="140" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="145" y="85">AUXILIARY</text><rect x="155" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="220" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="225" y="85">STICK 2</text><rect x="235" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="300" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="305" y="85">STICK 1</text><rect x="315" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="380" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="385" y="85">BUCKET 2</text><rect x="395" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="460" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="465" y="85">BUCKET 1</text><rect x="475" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="540" y="70" width="80" height="240" fill="#fff0f0" stroke="#e60000" stroke-width="4"/><text x="545" y="85" fill="#e60000">BOOM 2 ★</text><rect id="spool2" x="560" y="120" width="42" height="90" fill="#ffe082" stroke="#000" stroke-width="2"/><text x="545" y="235" fill="#e60000">A2 HEAD</text><text x="545" y="250" fill="#0057ff">B2 ROD</text>
+<rect x="630" y="70" width="80" height="240" fill="#fff0f0" stroke="#e60000" stroke-width="4"/><text x="635" y="85" fill="#e60000">BOOM 1 ★</text><rect id="spool1" x="650" y="120" width="42" height="90" fill="#ffe082" stroke="#000" stroke-width="2"/><text x="635" y="235" fill="#e60000">A2 HEAD</text><text x="635" y="250" fill="#0057ff">B2 ROD</text>
+<rect x="720" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="725" y="85">SWING</text><rect x="735" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="800" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="805" y="85">TRAVEL</text><rect x="815" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+<rect x="880" y="70" width="72" height="240" fill="#fff" stroke="#000" stroke-width="2"/><text x="885" y="85">STRAIGHT</text><rect x="895" y="120" width="42" height="90" fill="#f5f5f5" stroke="#000"/>
+</g>
+<g><rect x="760" y="330" width="270" height="85" fill="#e8f5e9" stroke="#000" stroke-width="2"/><text x="770" y="350" style="font-size:11px;font-weight:900">(3) BOOM CYL LH - 622-1044</text><text x="770" y="365" style="font-size:10px">HEAD - Sensor 29</text><rect x="770" y="375" width="250" height="18" fill="#3b6cff"/><rect id="rodPlano" x="900" y="378" width="60" height="12" fill="#ddd" stroke="#000"/><text x="770" y="405" style="font-size:10px;font-weight:900" fill="#e60000">A2 IN</text><text x="900" y="405" style="font-size:10px;font-weight:900" fill="#0057ff">B2 OUT</text></g>
+<g><rect x="760" y="425" width="270" height="85" fill="#e8f5e9" stroke="#000" stroke-width="2"/><text x="770" y="445" style="font-size:11px;font-weight:900">(48) BOOM CYL RH - 622-1044</text><rect x="770" y="470" width="250" height="18" fill="#3b6cff"/><rect x="900" y="473" width="60" height="12" fill="#ddd" stroke="#000"/></g>
+<path id="lP1" class="flow off" d="M65 380 L65 340 L581 340 L581 310" fill="none" stroke="#e60000" stroke-width="4"/>
+<path id="lP2" class="flow off" d="M90 380 L90 355 L671 355 L671 310" fill="none" stroke="#ff7f00" stroke-width="4"/>
+<path id="lA2" class="flow off" d="M581 70 L581 40 L900 40 L900 330 L860 330" fill="none" stroke="#e60000" stroke-width="4"/>
+<path id="lB2" class="flow off" d="M860 425 L860 460 L671 460 L671 310 L671 520 L65 520 L65 480" fill="none" stroke="#0057ff" stroke-width="4"/>
+<path id="lPilot" class="flowPilot off" d="M10 420 L140 420 L140 300 L581 300" fill="none" stroke="#00a651" stroke-width="2"/>
+</svg></div></div>
+<div id="msgCirc" style="background:#fff3cd;padding:8px;border-radius:8px;font-size:12px;margin-top:6px">Pulsa VER MOVIMIENTO y mira cómo el flujo rojo/azul se anima al mismo tiempo que la pluma.</div>
 </div>
 </div>
 <script>
-let on=true,brake=false,thr=60,boom=0,dir=0,anim=null,demo=false,demoDir=1,sec=0;
+let on=true,brake=false,thr=60,boom=0,dir=0,anim=null,demo=false,demoDir=1,zoomV=1;
 const $=id=>document.getElementById(id);
-$('keyBtn').textContent='ON';$('keyBtn').classList.add('on');
+$('keyBtn').textContent='ON';$('keyBtn').classList.add('on');$('lampP').style.background='#00c853';$('lampL').style.background='#00c853';
+function zoom(f,reset){zoomV=reset?1:zoomV*f; $('plano').style.transform=`scale(${zoomV})`}
 function spawnDust(){if(!on||brake||dir===0)return;let d=document.createElement('div');d.className='dust';d.style.left=(55+Math.random()*20)+'%';d.style.bottom='110px';$('midBox').appendChild(d);setTimeout(()=>d.remove(),800)}
-function upd(){let ang=-boom*0.9;$('boomG').style.transform=`rotate(${ang}deg)`;let w=60+boom*2.8;$('rod').setAttribute('width',w);$('rodPlano').setAttribute('width',w);$('fillBar').style.width=(20+boom*1.8)+'%';$('ang').textContent=boom.toFixed(0)+'°';let mm=Math.round(boom*22);$('carrera').textContent=mm+' mm';$('carrera2').textContent=mm+' mm';let pres=on&&!brake?Math.round(120+thr*2+Math.abs(boom)*1.8):0;$('pres').textContent=pres+' bar';$('rpm').textContent=on?800+thr*12:0;let sub=on&&!brake&&dir===1,baj=on&&!brake&&dir===-1;$('estado').textContent=!on?'Apagado':brake?'Bloqueo':sub?'SUBIENDO ⬆️':baj?'BAJANDO ⬇️':'NEUTRO';$('estadoCab').textContent=$('estado').textContent;$('dirTxt').textContent=sub?'Vástago SALIENDO → Pluma SUBE':baj?'Vástago ENTRANDO → Pluma BAJA':'En reposo';$('explica').textContent=sub?'🔴 Aceite entra por A2 a CABEZA, empuja pistón, vástago sale y pluma SUBE.':baj?'🔵 Aceite entra por B2, vástago se recoge y pluma BAJA.':on?'🟢 Motor encendido, piloto listo.':'Motor apagado.';$('mainSvg').classList.toggle('moving',sub||baj);['lP1','lP2','lA2','lB2'].forEach(id=>$(id).classList.add('off'));$('lPilot').classList.toggle('off',!on);if(sub||baj){['lP1','lP2','lA2','lB2'].forEach(id=>$(id).classList.remove('off'));$('msgCirc').textContent=sub?'🔴 SUBIENDO: P1+P2 → BOOM1/2 → A2 → HEAD (3)/(48) → B2 → Tanque':'🔵 BAJANDO: P1+P2 → BOOM1/2 → B2 → ROD → A2 → Tanque';}else if(on)$('msgCirc').textContent='🟢 Piloto verde activo. Pulsa VER MOVIMIENTO.';if(sub||baj)spawnDust();}
-function boomMove(d){dir=d;if(d!==0&&!anim){anim=setInterval(()=>{if(dir!==0){boom+=dir*(1.1+thr/80);boom=Math.max(-15,Math.min(42,boom));upd();}},28)}if(d===0){clearInterval(anim);anim=null;upd();}}
-$('demoBtn').onclick=()=>{if(demo){demo=false;clearInterval(demoAnim);boomMove(0);$('demoBtn').textContent='▶️ VER MOVIMIENTO';return}demo=true;$('demoBtn').textContent='⏸️ PAUSAR';$('keyBtn').textContent='ON';on=true;brake=false;$('brake').textContent='TRABA DESBLOQUEADA';demoAnim=setInterval(()=>{boom+=demoDir*(0.7+thr/100);if(boom>=38)demoDir=-1;if(boom<=-12)demoDir=1;dir=demoDir;upd();},30)};let demoAnim=null;
-$('keyBtn').onclick=()=>{on=!on;$('keyBtn').textContent=on?'ON':'OFF';$('keyBtn').classList.toggle('on',on);upd()};
-$('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'TRABA ACTIVADA':'TRABA DESBLOQUEADA';$('brake').style.background=brake?'#ff1744':'#00c853';upd()};
+function upd(){
+ let ang=-boom*0.9; $('boomG').style.transform=`rotate(${ang}deg)`;
+ let w=60+boom*2.8; $('rod').setAttribute('width',w); $('rodPlano').setAttribute('width',w);
+ $('rodZoom').style.left=(20+boom*1.8)+'%'; $('fillBar').style.width=(20+boom*1.8)+'%';
+ $('ang').textContent=boom.toFixed(0)+'°'; let mm=Math.round(boom*22); $('carrera').textContent=mm+' mm'; $('carrera2').textContent=mm+' mm';
+ let pres=on&&!brake?Math.round(120+thr*2+Math.abs(boom)*1.8):0; $('pres').textContent=pres+' bar'; $('rpm').textContent=on?800+thr*12:0; $('rpmTop').textContent=on?`MOTOR ON ${800+thr*12} RPM`:'MOTOR APAGADO';
+ let sub=on&&!brake&&dir===1, baj=on&&!brake&&dir===-1;
+ $('estado').textContent=!on?'Apagado':brake?'Bloqueo':sub?'SUBIENDO ⬆️':baj?'BAJANDO ⬇️':'Neutro'; $('estadoMaquina').textContent=$('estado').textContent;
+ $('arrowUp').style.display=sub?'block':'none'; $('arrowDown').style.display=baj?'block':'none';
+ $('dirTxt').textContent=sub?'Vástago SALIENDO → Pluma SUBE':baj?'Vástago ENTRANDO → Pluma BAJA':'En reposo';
+ $('explica').textContent=sub?'🔴 Aceite entra por A2 a la CABEZA, empuja el pistón, el vástago sale y la pluma SUBE. Sale por B2 azul al tanque.':baj?'🔵 Aceite entra por B2, el vástago se recoge y la pluma BAJA. Sale por A2 al tanque.':on?'🟢 Motor encendido, piloto verde listo. Pulsa VER MOVIMIENTO o mueve el joystick.':'Motor apagado.';
+ $('mainSvg').classList.toggle('moving',sub||baj);
+ ['lP1','lP2','lA2','lB2'].forEach(id=>$(id).classList.add('off')); $('lPilot').classList.toggle('off',!on);
+ if(sub||baj){['lP1','lP2','lA2','lB2'].forEach(id=>$(id).classList.remove('off')); $('msgCirc').textContent=sub?'🔴 SUBIENDO EN VIVO: P1+P2 → BOOM1/2 → A2 → HEAD (3)/(48) → Vástago sale → B2 → Tanque':'🔵 BAJANDO EN VIVO: P1+P2 → BOOM1/2 → B2 → ROD → Vástago entra → A2 → Tanque';}
+ else if(on) $('msgCirc').textContent='🟢 Piloto verde activo. Pulsa VER MOVIMIENTO.';
+ if(sub||baj) spawnDust();
+}
+function boomMove(d){dir=d; if(d!==0&&!anim){let sp=6-$('speed').value; anim=setInterval(()=>{if(dir!==0){boom+=dir*(1.1+thr/80); boom=Math.max(-15,Math.min(42,boom)); upd();}},28)} if(d===0){clearInterval(anim);anim=null;upd();}}
+$('demoBtn').onclick=()=>{
+ if(demo){demo=false;clearInterval(demoAnim);boomMove(0);$('demoBtn').textContent='▶️ VER MOVIMIENTO';return}
+ demo=true; $('demoBtn').textContent='⏸️ PAUSAR MOVIMIENTO'; $('keyBtn').textContent='ON'; on=true; brake=false; $('brake').textContent='FRENO LIBERADO'; $('brake').style.background='#00c853';
+ demoAnim=setInterval(()=>{boom+=demoDir*(0.7+thr/100); if(boom>=38) demoDir=-1; if(boom<=-12) demoDir=1; dir=demoDir; upd();},30);
+};
+let demoAnim=null;
+$('keyBtn').onclick=()=>{on=!on;$('keyBtn').textContent=on?'ON':'OFF';$('keyBtn').classList.toggle('on',on);$('lampP').style.background=on?'#00c853':'#333';upd()};
+$('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'FRENO ACTIVADO':'FRENO LIBERADO';$('brake').style.background=brake?'#ff1744':'#00c853';$('lampL').style.background=brake?'#c62828':'#00c853';upd()};
 $('thr').oninput=e=>{thr=+e.target.value;upd()};
-let drag=false;$('joy').addEventListener('pointerdown',e=>{drag=true;$('joy').setPointerCapture(e.pointerId)});$('joy').addEventListener('pointermove',e=>{if(!drag)return;let r=$('joy').getBoundingClientRect(),y=(e.clientY-r.top-r.height/2)/30;y=Math.max(-1,Math.min(1,y));$('knob').style.top=(26+y*22)+'px';boomMove(y<-0.2?1:y>0.2?-1:0)});$('joy').addEventListener('pointerup',()=>{drag=false;$('knob').style.top='26px';boomMove(0)});
-setInterval(()=>{sec++;$('tiempo').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},1000);
-upd();setTimeout(()=>{if(!demo)$('demoBtn').click()},1200);
+let drag=false; $('joy').addEventListener('pointerdown',e=>{drag=true;$('joy').setPointerCapture(e.pointerId)}); $('joy').addEventListener('pointermove',e=>{if(!drag)return;let r=$('joy').getBoundingClientRect(),y=(e.clientY-r.top-r.height/2)/30; y=Math.max(-1,Math.min(1,y)); $('knob').style.top=(40+y*35)+'px'; boomMove(y<-0.2?1:y>0.2?-1:0)}); $('joy').addEventListener('pointerup',()=>{drag=false;$('knob').style.top='40px';boomMove(0)});
+upd();
+setTimeout(()=>{if(!demo) $('demoBtn').click()},1500);
 </script></body></html>
